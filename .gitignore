@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+/dist/
+
+/ssh.config
+/.aws/
+/.agents/
+/.codex/

@@ -1,0 +1,24 @@
+[Unit]
+Description=Dedicated PHP-FPM pool for AptPanel phpMyAdmin
+ConditionPathExists=/usr/share/phpmyadmin/index.php
+After=local-fs.target
+
+[Service]
+User=aptpanel-pma
+Group=aptpanel-backend
+SupplementaryGroups=www-data
+RuntimeDirectory=aptpanel-pma
+RuntimeDirectoryMode=0750
+StateDirectory=aptpanel-pma
+StateDirectoryMode=0700
+ExecStart=/usr/bin/aptpanel serve-phpmyadmin
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

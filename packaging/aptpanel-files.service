@@ -1,0 +1,28 @@
+[Unit]
+Description=AptPanel isolated Copyparty file service
+ConditionPathExists=/var/lib/aptpanel-copyparty/copyparty-sfx.py
+After=local-fs.target
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/aptpanel serve-files
+RuntimeDirectory=aptpanel-files
+Environment=XDG_CONFIG_HOME=/run/aptpanel-files
+Environment=XDG_CACHE_HOME=/run/aptpanel-files
+Environment=PYTHONNOUSERSITE=1
+PrivateMounts=yes
+BindPaths=/var/www:/srv/aptpanel-files-www:norbind
+ReadWritePaths=/srv/aptpanel-files-www /var/lib/aptpanel-files
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+NoNewPrivileges=yes
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,27 @@
+[Unit]
+Description=AptPanel HTTPS management service
+After=network-online.target
+Wants=network-online.target
+Requires=aptpanel-ops.socket
+After=aptpanel-ops.socket
+ConditionPathExists=/var/lib/aptpanel/config.json
+
+[Service]
+User=aptpanel
+Group=aptpanel
+SupplementaryGroups=aptpanel-backend
+RuntimeDirectory=aptpanel
+RuntimeDirectoryMode=0700
+Environment=XDG_RUNTIME_DIR=/run/aptpanel
+ExecStart=/usr/bin/aptpanel serve
+Restart=on-failure
+NoNewPrivileges=yes
+PrivateTmp=yes
+InaccessiblePaths=-/var/lib/aptpanel/site-certs
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/aptpanel/auth
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

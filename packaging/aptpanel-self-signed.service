@@ -1,0 +1,7 @@
+[Unit]
+Description=Rotate the AptPanel self-signed certificate if it is nearing expiration
+ConditionPathExists=/var/lib/aptpanel/config.json
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/aptpanel rotate-self-signed

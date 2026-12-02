@@ -1,0 +1,6 @@
+[Unit]
+Description=AptPanel privileged operations
+
+[Service]
+ExecStart=/usr/bin/aptpanel operations
+UMask=0077

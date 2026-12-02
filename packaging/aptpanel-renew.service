@@ -1,0 +1,8 @@
+[Unit]
+Description=AptPanel manual IP certificate renewal
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/aptpanel renew-ip-certificate
+TimeoutStartSec=5min
+UMask=0077

@@ -1,0 +1,43 @@
+#!/usr/bin/python3
+import grp
+import os
+from pathlib import Path
+import pwd
+import subprocess
+import sys
+
+if sys.argv[1] == "configure":
+    try:
+        pwd.getpwnam("aptpanel")
+    except KeyError:
+        subprocess.run(
+            ["adduser", "--system", "--group", "--no-create-home", "aptpanel"],
+            check=True,
+        )
+    for name in ("aptpanel-backend",):
+        try:
+            grp.getgrnam(name)
+        except KeyError:
+            subprocess.run(["addgroup", "--system", name], check=True)
+    for name in ("aptpanel-files", "aptpanel-pma"):
+        try:
+            pwd.getpwnam(name)
+        except KeyError:
+            subprocess.run(["adduser", "--system", "--group", "--no-create-home", name], check=True)
+    file_state = Path("/var/lib/aptpanel-files")
+    file_state.mkdir(mode=0o700, exist_ok=True)
+    files_user = pwd.getpwnam("aptpanel-files")
+    os.chown(file_state, files_user.pw_uid, files_user.pw_gid)
+    file_state.chmod(0o700)
+    state = Path("/var/lib/aptpanel")
+    state.mkdir(mode=0o750, exist_ok=True)
+    os.chown(state, 0, grp.getgrnam("aptpanel").gr_gid)
+    state.chmod(0o750)
+    auth = state / "auth"
+    auth.mkdir(mode=0o700, exist_ok=True)
+    os.chown(auth, pwd.getpwnam("aptpanel").pw_uid, grp.getgrnam("aptpanel").gr_gid)
+    auth.chmod(0o700)
+    if Path("/run/systemd/system").is_dir():
+        subprocess.run(["systemctl", "daemon-reload"], check=True)
+        subprocess.run(["systemctl", "enable", "--now", "aptpanel-self-signed.timer"], check=True)
+        subprocess.run(["systemctl", "try-restart", "aptpanel-ops.service", "aptpanel.service"], check=True)
