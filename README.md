@@ -4,16 +4,24 @@ AptPanel 是面向 Ubuntu Server 的轻量级 HTTPS 管理面板，支持资源�
 
 ## 安装与首次启动
 
-获取 `.deb` 安装包后，在服务器上执行：
+获取 `.deb` 安装包后，在服务器上执行。
 
 ```bash
 sudo apt install ./aptpanel_0.5.3_all.deb
-read -r -p "请输入浏览器实际访问的服务器 IP：" aptpanel_access_ip && sudo aptpanel init --address 0.0.0.0 --access-ip "$aptpanel_access_ip" --port 8443
+```
+
+安装完成后，单独复制下面这一行。出现 IP 输入提示时，输入浏览器实际访问的服务器 IP，再按回车。公网访问请输入云控制台显示的公有 IPv4，内网访问请输入可达的私有 IP。输入值只包含 IP 地址本身。命令里的引号和变量保持原样。
+
+```bash
+read -r -p '请输入浏览器访问的服务器 IP：' aptpanel_ip && if [ -n "$aptpanel_ip" ]; then sudo aptpanel init --address 0.0.0.0 --access-ip="$aptpanel_ip" --port 8443; else printf '%s\n' '未输入 IP，请重新执行本行。'; fi
+```
+
+按提示设置管理员用户名和密码。初始化成功后，面板会自动启用并启动，同时打印 HTTPS 访问地址。等终端回到命令提示符，再执行以下检查。
+
+```bash
 aptpanel status
 sudo aptpanel show-url
 ```
-
-从公网访问时，输入云控制台显示的公网 IPv4。若只通过内网访问，则输入浏览器能访问的服务器内网 IP。首次初始化会提示设置管理员用户名和密码，完成后自动启用并启动面板。
 
 确认服务显示 `active (running)` 后，打开 `sudo aptpanel show-url` 输出的 HTTPS 地址。默认使用自签名证书，浏览器可能提示证书不受信任。云服务器需要在安全组中允许管理 IP 访问 TCP 8443。
 
@@ -52,9 +60,9 @@ sudo aptpanel issue-ip-certificate --email "$aptpanel_acme_email"
 
 ## 常见问题
 
-### 初始化提示 IP 地址无效，或 `show-url` 显示权限不足
+### 初始化提示 IP 无效，或找不到 `config.json`
 
-按首次启动命令的提示输入实际 IP。若浏览器从公网访问，请使用云控制台显示的公网 IPv4。初始化成功后，用 `sudo aptpanel show-url` 读取受保护的面板配置。
+如果 `--access-ip` 提示缺少参数或 IP 无效，请重新执行首次启动中的交互式命令。如果 `sudo aptpanel show-url` 提示找不到 `/var/lib/aptpanel/config.json`，说明初始化尚未完成，请先完成初始化。普通用户查看访问地址时使用 `sudo aptpanel show-url`。
 
 ### 面板打不开，或浏览器提示证书不受信任
 
